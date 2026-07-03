@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصتي التعليمية السحابية | My Educational Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Fredoka:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', 'Fredoka', sans-serif; }
+        .star-animate { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+    </style>
+</head>
+<body class="bg-indigo-50/50 text-gray-800 antialiased min-h-screen">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- TRANSLATIONS DICTIONARY ---
+        const translations = {
+            ar: {
+                title: "منصتي القرآنية واللغوية",
+                subtitle: "رحلتك الممتعة في تعلم القرآن واللغة العربية ✨",
+                teacher: "معلم / معلمة",
+                student: "طالب / طالبة",
+                roleSelect: "مرحبًا بك! اختر دورك للبدء:",
+                langBtn: "English",
+                login: "تسجيل الدخول",
+                email: "البريد الإلكتروني",
+                password: "كلمة المرور",
+                studentCode: "أدخل كود الطالب الفريد الخاص بك",
+                studentCodePlsholder: "مثال: STU-101",
+                invalidStudent: "عذرًا، هذا الكود غير مسجل لدينا أو جاري تحميل البيانات.",
+                invalidTeacher: "خطأ في البريد الإلكتروني أو كلمة المرور.",
+                setupTeacherTitle: "إعداد حساب المعلمة السحابي",
+                setupTeacherSub: "من فضلكِ حددي البريد الإلكتروني وكلمة المرور اللذين ستستخدمينهما دائمًا للدخول.",
+                saveAndLogin: "حفظ وتفعيل الحساب سحابياً",
+                logout: "خروج",
+                teacherDashboard: "لوحة تحكم المعلمة السحابية",
+                studentPortal: "بوابة الطالب المبهجة",
+                addStudent: "إضافة طالب جديد",
+                studentName: "اسم الطالب",
+                studentLevel: "مستوى الطالب / الكتاب",
+                studentPhone: "رقم هاتف ولي الأمر (بالصيغة الدولية مثل 2010xxxxxxxx)",
+                autoCode: "كود الطالب (سيتم توليده تلقائيًا)",
+                submitAddStudent: "إضافة الطالب وحفظه سحابياً",
+                studentList: "دليل الطلاب المسجلين (من السحابة)",
+                noStudents: "لا يوجد طلاب مضافين حاليًا أو جاري جلب البيانات...",
+                thName: "الاسم",
+                thCode: "الكود الفريد",
+                thLevel: "المستوى",
+                thStars: "إجمالي النجوم",
+                thActions: "إرسال الكود",
+                sendWhatsapp: "إرسال عبر الواتساب 💬",
+                addSession: "تسجيل حصة وتقييم جديد",
+                selectStudent: "اختر الطالب",
+                homework: "نص الواجب المطلوب اليوم",
+                rating: "تقييم الحصة (النجوم)",
+                notes: "ملاحظات وتوجيهات المعلمة",
+                saveSession: "تسجيل التقييم والواجب سحابياً",
+                addResource: "إضافة مورد تعليمي جديد (رابط / ملف)",
+                resourceTitle: "عنوان المورد (مثال: كتاب نور البيان PDF)",
+                resourceUrl: "رابط المورد أو الرابط التعليمي",
+                resourcesList: "مكتبة الموارد التعليمية المشتركة",
+                noResources: "لا توجد موارد مضافة حاليًا.",
+                welcomeStudent: "مرحبًا ببطلنا الرائع 👋",
+                yourStars: "رصيد نجومك الذهبية 🌟",
+                currentHomework: "بطاقة الواجب الحالي المكتوب لكِ:",
+                noHomework: "لا يوجد واجب محدد حاليًا، ممتاز! 🎉",
+                sessionHistory: "سجل حصصك وتقييماتك السابقة",
+                date: "التاريخ",
+                noSessions: "لم يتم تسجيل أي حصص لك بعد.",
+                whatsappMsg: "مرحبًا بك! كود الدخول الخاص بالطالب في منصة المتابعة التعليمية هو: ",
+                loading: "جاري الاتصال بالسحابة وتحميل البيانات... ☁️",
+                configTitle: "ربط الموقع بقاعدة بيانات جوجل (Google Sheets)",
+                configSub: "ضع رابط الـ Web App URL الذي حصلت عليه من Google Apps Script ليعمل الموقع سحابياً بالكامل عبر أي متصفح وجهاز:",
+                configPlaceholder: "https://script.google.com/macros/s/.../exec",
+                saveConfig: "حفظ الرابط السحابي وتفعيل المنصة"
+            },
+            en: {
+                title: "My Quran & Arabic Platform",
+                subtitle: "Your fun journey in learning Quran and Arabic ✨",
+                teacher: "Teacher",
+                student: "Student",
+                roleSelect: "Welcome! Choose your role to start:",
+                langBtn: "العربية",
+                login: "Login",
+                email: "Email Address",
+                password: "Password",
+                studentCode: "Enter your unique Student Code",
+                studentCodePlsholder: "e.g., STU-101",
+                invalidStudent: "Sorry, this code is not registered or data is loading.",
+                invalidTeacher: "Invalid email or password.",
+                setupTeacherTitle: "Cloud Teacher Account Setup",
+                setupTeacherSub: "Please set the email and password you will always use to log in.",
+                saveAndLogin: "Save and Activate Cloud Account",
+                logout: "Logout",
+                teacherDashboard: "Teacher Cloud Dashboard",
+                studentPortal: "Student Portal",
+                addStudent: "Add New Student",
+                studentName: "Student Name",
+                studentLevel: "Student Level / Book",
+                studentPhone: "Parent's Phone (International e.g., 2010xxxxxxxx)",
+                autoCode: "Student Code (Auto-generated)",
+                submitAddStudent: "Add & Save Student to Cloud",
+                studentList: "Registered Students Directory (Cloud)",
+                noStudents: "No students added yet or loading data...",
+                thName: "Name",
+                thCode: "Unique Code",
+                thLevel: "Level",
+                thStars: "Total Stars",
+                thActions: "Send Code",
+                sendWhatsapp: "Send via WhatsApp 💬",
+                addSession: "Record New Session & Evaluation",
+                selectStudent: "Select Student",
+                homework: "Today's Required Homework",
+                rating: "Session Rating (Stars)",
+                notes: "Teacher's Notes & Remarks",
+                saveSession: "Save Evaluation & Homework to Cloud",
+                addResource: "Add New Educational Resource (Link/File)",
+                resourceTitle: "Resource Title (e.g., Noor Al-Bayan PDF)",
+                resourceUrl: "Resource URL / Link",
+                resourcesList: "Shared Educational Resources Library",
+                noResources: "No resources added yet.",
+                welcomeStudent: "Welcome, Our Awesome Hero 👋",
+                yourStars: "Your Golden Stars Balance 🌟",
+                currentHomework: "Your Current Homework Card:",
+                noHomework: "No homework assigned currently, Great job! 🎉",
+                sessionHistory: "Your Previous Sessions & Ratings History",
+                date: "Date",
+                noSessions: "No sessions recorded for you yet.",
+                whatsappMsg: "Hello! The student's login code on the educational tracking platform is: ",
+                loading: "Connecting to cloud and syncing data... ☁️",
+                configTitle: "Connect Platform to Google Sheets",
+                configSub: "Paste the Web App URL obtained from Google Apps Script to make the platform fully operational across all devices globally:",
+                configPlaceholder: "https://script.google.com/macros/s/.../exec",
+                saveConfig: "Save Cloud Link & Activate"
+            }
+        };
+
+        function App() {
+            // --- API URL STATE (GOOGLE APPS SCRIPT) ---
+            const [scriptUrl, setScriptUrl] = React.useState(localStorage.getItem('cloud_script_url') || '');
+            const [isConfigured, setIsConfigured] = React.useState(!!localStorage.getItem('cloud_script_url'));
+
+            // --- STATE MANAGEMENT ---
+            const [lang, setLang] = React.useState(localStorage.getItem('app_lang') || 'ar');
+            const [userRole, setUserRole] = React.useState(null); 
+            const [isLoggedIn, setIsLoggedIn] = React.useState(false);
+            const [currentStudent, setCurrentStudent] = React.useState(null);
+            const [isLoadingData, setIsLoadingData] = React.useState(false);
+            
+            // Teacher login credentials (saved on cloud or initialized)
+            const [teacherCreds, setTeacherCreds] = React.useState(() => {
+                const saved = localStorage.getItem('teacher_creds_cloud');
+                return saved ? JSON.parse(saved) : null;
+            });
+
+            // Core Application Data (Synced with Cloud)
+            const [students, setStudents] = React.useState([]);
+            const [sessions, setSessions] = React.useState([]);
+            const [resources, setResources] = React.useState([]);
+
+            // Input Form States
+            const [loginEmail, setLoginEmail] = React.useState('');
+            const [loginPassword, setLoginPassword] = React.useState('');
+            const [loginStudentCode, setLoginStudentCode] = React.useState('');
+            
+            const [newStudentName, setNewStudentName] = React.useState('');
+            const [newStudentLevel, setNewStudentLevel] = React.useState('');
+            const [newStudentPhone, setNewStudentPhone] = React.useState('');
+
+            const [selectedStudentCode, setSelectedStudentCode] = React.useState('');
+            const [homeworkText, setHomeworkText] = React.useState('');
+            const [sessionRating, setSessionRating] = React.useState(5);
+            const [teacherNotes, setTeacherNotes] = React.useState('');
+
+            const [resourceTitle, setResourceTitle] = React.useState('');
+            const [resourceUrl, setResourceUrl] = React.useState('');
+
+            // RTL/LTR Toggle Effect
+            React.useEffect(() => {
+                localStorage.setItem('app_lang', lang);
+                document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+                document.documentElement.lang = lang;
+            }, [lang]);
+
+            // Fetch All Data from Google Sheet Cloud API
+            const fetchCloudData = async () => {
+                if (!scriptUrl) return;
+                setIsLoadingData(true);
+                try {
+                    const response = await fetch(`${scriptUrl}?action=readAll`);
+                    const result = await response.json();
+                    if (result.status === 'success') {
+                        setStudents(result.students || []);
+                        setSessions(result.sessions || []);
+                        setResources(result.resources || []);
+                        if (result.teacherCreds) {
+                            setTeacherCreds(result.teacherCreds);
+                            localStorage.setItem('teacher_creds_cloud', JSON.stringify(result.teacherCreds));
+                        }
+                    }
+                } catch (error) {
+                    console.error("Error fetching cloud data:", error);
+                } finally {
+                    setIsLoadingData(false);
+                }
+            };
+
+            // Trigger Fetch when cloud configuration is ready
+            React.useEffect(() => {
+                if (isConfigured && scriptUrl) {
+                    fetchCloudData();
+                }
+            }, [isConfigured, scriptUrl]);
+
+            // --- FUNCTIONS & ACTIONS ---
+            const toggleLanguage = () => setLang(lang === 'ar' ? 'en' : 'ar');
+
+            const handleSaveConfig = (e) => {
+                e.preventDefault();
+                if (scriptUrl.trim().startsWith('https://script.google.com')) {
+                    localStorage.setItem('cloud_script_url', scriptUrl.trim());
+                    setIsConfigured(true);
+                } else {
+                    alert(lang === 'ar' ? "يرجى إدخال رابط Web App صحيح وصالح من جوجل!" : "Please enter a valid Google Web App URL!");
+                }
+            };
+
+            const handleTeacherSetup = async (e) => {
+                e.preventDefault();
+                if (loginEmail && loginPassword) {
+                    const creds = { email: loginEmail.trim().toLowerCase(), password: loginPassword };
+                    setIsLoadingData(true);
+                    try {
+                        const response = await fetch(scriptUrl, {
+                            method: 'POST',
+                            mode: 'no-cors', // standard workaround for simple App Script updates
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: new URLSearchParams({
+                                action: 'setupTeacher',
+                                email: creds.email,
+                                password: creds.password
+                            })
+                        });
+                        // Since no-cors won't let us read response status, update locally and sync
+                        localStorage.setItem('teacher_creds_cloud', JSON.stringify(creds));
+                        setTeacherCreds(creds);
+                        setIsLoggedIn(true);
+                        setLoginEmail('');
+                        setLoginPassword('');
+                        setTimeout(fetchCloudData, 1500); // sync back from cloud
+                    } catch (error) {
+                        alert("Error saving to cloud: " + error);
+                    } finally {
+                        setIsLoadingData(false);
+                    }
+                }
+            };
+
+            const handleTeacherLogin = (e) => {
+                e.preventDefault();
+                if (teacherCreds && 
+                    loginEmail.trim().toLowerCase() === teacherCreds.email && 
+                    loginPassword === teacherCreds.password) {
+                    setIsLoggedIn(true);
+                } else {
+                    alert(translations[lang].invalidTeacher);
+                }
+            };
+
+            const handleStudentLogin = (e) => {
+                e.preventDefault();
+                const found = students.find(s => s.code.trim().toUpperCase() === loginStudentCode.trim().toUpperCase());
+                if (found) {
+                    setCurrentStudent(found);
+                    setIsLoggedIn(true);
+                } else {
+                    alert(translations[lang].invalidStudent);
+                }
+            };
+
+            const handleAddStudent = async (e) => {
+                e.preventDefault();
+                if (!newStudentName || !newStudentLevel) return;
+
+                const nextId = students.length > 0 ? Math.max(...students.map(s => parseInt(s.code.split('-')[1]) || 100)) + 1 : 101;
+                const generatedCode = `STU-${nextId}`;
+
+                setIsLoadingData(true);
+                try {
+                    await fetch(scriptUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams({
+                            action: 'addStudent',
+                            code: generatedCode,
+                            name: newStudentName,
+                            level: newStudentLevel,
+                            phone: newStudentPhone.trim(),
+                            stars: 0
+                        })
+                    });
+
+                    setNewStudentName('');
+                    setNewStudentLevel('');
+                    setNewStudentPhone('');
+                    alert(`${translations[lang].studentName}: ${newStudentName} 
+Code: ${generatedCode}`);
+                    setTimeout(fetchCloudData, 1500);
+                } catch (error) {
+                    console.error(error);
+                } finally {
+                    setIsLoadingData(false);
+                }
+            };
+
+            const sendWhatsAppCode = (student) => {
+                if (!student.phone) {
+                    alert(lang === 'ar' ? "يرجى تعديل وإضافة رقم هاتف الطالب أولًا" : "Please add student phone number first");
+                    return;
+                }
+                const text = `${translations[lang].whatsappMsg} *${student.code}*`;
+                const url = `https://api.whatsapp.com/send?phone=${student.phone}&text=${encodeURIComponent(text)}`;
+                window.open(url, '_blank');
+            };
+
+            const handleAddSession = async (e) => {
+                e.preventDefault();
+                if (!selectedStudentCode || !homeworkText) return;
+
+                const dateStr = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US');
+                setIsLoadingData(true);
+
+                try {
+                    await fetch(scriptUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams({
+                            action: 'addSession',
+                            studentCode: selectedStudentCode,
+                            date: dateStr,
+                            homework: homeworkText,
+                            rating: sessionRating,
+                            notes: teacherNotes
+                        })
+                    });
+
+                    setHomeworkText('');
+                    setTeacherNotes('');
+                    setSessionRating(5);
+                    alert(lang === 'ar' ? "تم تسجيل الحصة والتقييم في السحابة بنجاح!" : "Session and rating saved to cloud successfully!");
+                    setTimeout(fetchCloudData, 1500);
+                } catch (error) {
+                    console.error(error);
+                } finally {
+                    setIsLoadingData(false);
+                }
+            };
+
+            const handleAddResource = async (e) => {
+                e.preventDefault();
+                if (!resourceTitle || !resourceUrl) return;
+
+                setIsLoadingData(true);
+                try {
+                    await fetch(scriptUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams({
+                            action: 'addResource',
+                            title: resourceTitle,
+                            url: resourceUrl
+                        })
+                    });
+
+                    setResourceTitle('');
+                    setResourceUrl('');
+                    setTimeout(fetchCloudData, 1500);
+                } catch (error) {
+                    console.error(error);
+                } finally {
+                    setIsLoadingData(false);
+                }
+            };
+
+            const handleLogout = () => {
+                setIsLoggedIn(false);
+                setUserRole(null);
+                setCurrentStudent(null);
+                setLoginStudentCode('');
+                setLoginEmail('');
+                setLoginPassword('');
+            };
+
+            const t = translations[lang];
+
+            return (
+                <div class="min-h-screen flex flex-col">
+                    {/* --- HEADER --- */}
+                    <header class="bg-white shadow-sm border-b border-indigo-100 sticky top-0 z-50 transition-all">
+                        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-indigo-600 p-2.5 rounded-2xl text-white shadow-md shadow-indigo-200">
+                                    <i data-lucide="cloud-lightning" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h1 class="text-xl font-bold text-gray-900 tracking-tight">{t.title}</h1>
+                                    <p class="text-xs text-gray-500 hidden sm:block">{t.subtitle}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-3">
+                                <button onClick={toggleLanguage} class="flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold px-4 py-2 rounded-xl transition text-sm cursor-pointer">
+                                    <i data-lucide="languages" class="w-4 h-4"></i>
+                                    {t.langBtn}
+                                </button>
+                                {isLoggedIn && (
+                                    <button onClick={handleLogout} class="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 font-semibold px-4 py-2 rounded-xl transition text-sm cursor-pointer">
+                                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                                        {t.logout}
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* --- CLOUD CONFIGURATION INTERFACE (ONLY SHOWN IF NOT SET) --- */}
+                    {!isConfigured && (
+                        <div class="max-w-2xl mx-auto my-12 bg-white p-8 rounded-3xl shadow-xl border border-amber-200">
+                            <div class="flex items-center gap-2 text-amber-600 mb-3">
+                                <i data-lucide="database" class="w-6 h-6"></i>
+                                <h3 class="text-lg font-bold">{t.configTitle}</h3>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-4 leading-relaxed">{t.configSub}</p>
+                            <form onSubmit={handleSaveConfig} class="space-y-4">
+                                <input type="url" required value={scriptUrl} onChange={(e) => setScriptUrl(e.target.value)} class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 font-mono text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder={t.configPlaceholder} />
+                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-md transition cursor-pointer">
+                                    {t.saveConfig}
+                                </button>
+                            </form>
+                        </div>
+                    )}
+
+                    {/* --- LOADING INDICATOR BANNER --- */}
+                    {isConfigured && isLoadingData && (
+                        <div class="bg-amber-50 border-b border-amber-200 text-amber-800 text-center py-2 text-xs font-semibold flex items-center justify-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin"></i>
+                            {t.loading}
+                        </div>
+                    )}
+
+                    {/* --- MAIN CONTENT CONTAINER --- */}
+                    {isConfigured && (
+                        <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
+                            
+                            {/* 1. LANDING & ROLE SELECT */}
+                            {!userRole && !isLoggedIn && (
+                                <div class="max-w-xl mx-auto my-12 text-center bg-white p-8 rounded-3xl shadow-xl shadow-indigo-100/50 border border-indigo-50">
+                                    <span class="inline-block text-5xl mb-4 star-animate">✨</span>
+                                    <h2 class="text-2xl font-bold text-gray-800 mb-2">{t.roleSelect}</h2>
+                                    <p class="text-gray-500 mb-8 text-sm">{t.subtitle}</p>
+                                    
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <button onClick={() => setUserRole('teacher')} class="flex flex-col items-center justify-center p-6 bg-gradient-to-br from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white rounded-2xl transition shadow-lg shadow-indigo-200 cursor-pointer transform hover:-translate-y-1">
+                                            <div class="bg-white/20 p-4 rounded-full mb-3">
+                                                <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                                            </div>
+                                            <span class="text-lg font-bold">{t.teacher}</span>
+                                        </button>
+
+                                        <button onClick={() => setUserRole('student')} class="flex flex-col items-center justify-center p-6 bg-gradient-to-br from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white rounded-2xl transition shadow-lg shadow-emerald-100 cursor-pointer transform hover:-translate-y-1">
+                                            <div class="bg-white/20 p-4 rounded-full mb-3">
+                                                <i data-lucide="smile" class="w-8 h-8"></i>
+                                            </div>
+                                            <span class="text-lg font-bold">{t.student}</span>
+                                        </button>
+                                    </div>
+                                    <button onClick={() => { localStorage.removeItem('cloud_script_url'); setIsConfigured(false); }} class="mt-8 text-xs text-red-500 hover:underline block mx-auto">تغيير رابط جدول بيانات جوجل ⚙️</button>
+                                </div>
+                            )}
+
+                            {/* 2. AUTHENTICATION SCREENS */}
+                            {userRole && !isLoggedIn && (
+                                <div class="max-w-md mx-auto my-8 bg-white p-8 rounded-3xl shadow-xl shadow-indigo-100/50 border border-indigo-50">
+                                    <button onClick={() => setUserRole(null)} class="text-sm text-indigo-600 flex items-center gap-1 mb-6 hover:underline cursor-pointer">
+                                        <i data-lucide={lang === 'ar' ? 'arrow-right' : 'arrow-left'} class="w-4 h-4"></i>
+                                        {lang === 'ar' ? 'رجوع للخلف' : 'Back'}
+                                    </button>
+
+                                    {userRole === 'teacher' ? (
+                                        !teacherCreds ? (
+                                            /* First Time Setup Form */
+                                            <form onSubmit={handleTeacherSetup} class="space-y-4">
+                                                <div class="text-center mb-6">
+                                                    <h3 class="text-xl font-bold text-gray-800">{t.setupTeacherTitle}</h3>
+                                                    <p class="text-xs text-gray-500 mt-1">{t.setupTeacherSub}</p>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm font-semibold mb-1 text-gray-700">{t.email}</label>
+                                                    <input type="email" required value={loginEmail} onChange={(e)=>setLoginEmail(e.target.value)} class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="yourname@example.com" />
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm font-semibold mb-1 text-gray-700">{t.password}</label>
+                                                    <input type="password" required value={loginPassword} onChange={(e)=>setLoginPassword(e.target.value)} class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="••••••••" />
+                                                </div>
+                                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-md transition cursor-pointer mt-2">
+                                                    {t.saveAndLogin}
+                                                </button>
+                                            </form>
+                                        ) : (
+                                            /* Normal Login Form */
+                                            <form onSubmit={handleTeacherLogin} class="space-y-4">
+                                                <h3 class="text-xl font-bold text-gray-800 text-center mb-6">{t.login} - {t.teacher}</h3>
+                                                <div>
+                                                    <label class="block text-sm font-semibold mb-1 text-gray-700">{t.email}</label>
+                                                    <input type="email" required value={loginEmail} onChange={(e)=>setLoginEmail(e.target.value)} class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm font-semibold mb-1 text-gray-700">{t.password}</label>
+                                                    <input type="password" required value={loginPassword} onChange={(e)=>setLoginPassword(e.target.value)} class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                                </div>
+                                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-md transition cursor-pointer mt-2">
+                                                    {t.login}
+                                                </button>
+                                            </form>
+                                        )
+                                    ) : (
+                                        /* STUDENT AUTHENTICATION FLOW */
+                                        <form onSubmit={handleStudentLogin} class="space-y-4">
+                                            <h3 class="text-xl font-bold text-gray-800 text-center mb-6">{t.login} - {t.student}</h3>
+                                            <div>
+                                                <label class="block text-sm font-semibold mb-1 text-gray-700 text-center">{t.studentCode}</label>
+                                                <input type="text" required value={loginStudentCode} onChange={(e)=>setLoginStudentCode(e.target.value)} class="w-full px-4 py-3 text-center text-lg font-bold tracking-widest uppercase rounded-xl border-2 border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-emerald-50/20" placeholder={t.studentCodePlsholder} />
+                                            </div>
+                                            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl shadow-md transition cursor-pointer mt-2">
+                                                {t.login}
+                                        </button>
+                                        </form>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* 3. TEACHER DASHBOARD PLATFORM */}
+                            {isLoggedIn && userRole === 'teacher' && (
+                                <div class="space-y-8">
+                                    <div class="bg-indigo-900 text-white p-6 rounded-3xl flex items-center justify-between shadow-lg">
+                                        <div>
+                                            <span class="text-indigo-200 text-xs font-bold uppercase tracking-wider">{t.teacherDashboard}</span>
+                                            <h2 class="text-2xl font-bold mt-1">أهلاً بكِ معلمتنا الفاضلة 🌸</h2>
+                                        </div>
+                                        <button onClick={fetchCloudData} class="bg-white/10 hover:bg-white/20 p-2.5 rounded-xl text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
+                                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                            تحديث البيانات السحابية
+                                        </button>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                        {/* Left Panel: Adding Forms */}
+                                        <div class="space-y-6 lg:col-span-1">
+                                            {/* Form 1: Add New Student */}
+                                            <div class="bg-white p-6 rounded-2xl shadow-md border border-indigo-50">
+                                                <h3 class="text-md font-bold text-indigo-900 mb-4 flex items-center gap-2 border-b pb-2 border-gray-100">
+                                                    <i data-lucide="user-plus" class="w-5 h-5"></i>
+                                                    {t.addStudent}
+                                                </h3>
+                                                <form onSubmit={handleAddStudent} class="space-y-3">
+                                                    <div>
+                                                        <label class="text-xs font-semibold text-gray-600 block mb-1">{t.studentName}</label>
+                                                        <input type="text" required value={newStudentName} onChange={(e)=>setNewStudentName(e.target.value)} class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                                                    </div>
+                                                    <div>
+                                                        <label class="text-xs font-semibold text-gray-600 block mb-1">{t.studentLevel}</label>
+                                                        <input type="text" required value={newStudentLevel} onChange={(e)=>setNewStudentLevel(e.target.value)} class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" placeholder="مثال: الجزء الثلاثون / نور البيان" />
+                                                    </div>
+                                                    <div>
+                                                        <label class="text-xs font-semibold text-gray-600 block mb-1">{t.studentPhone}</label>
+                                                        <input type="tel" value={newStudentPhone} onChange={(e)=>setNewStudentPhone(e.target.value)} class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" placeholder="201012345678" />
+                                                    </div>
+                                                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl transition text-sm shadow-sm cursor-pointer mt-2">
+                                                        {t.submitAddStudent}
+                                                    </button>
+                                                </form>
+                                            </div>
+
+                                            {/* Form 2: Record Session & Homework */}
+                                            <div class="bg-white p-6 rounded-2xl shadow-md border border-indigo-50">
+                                                <h3 class="text-md font-bold text-indigo-900 mb-4 flex items-center gap-2 border-b pb-2 border-gray-100">
+                                                    <i data-lucide="file-badge" class="w-5 h-5"></i>
+                                                    {t.addSession}
+                                                </h3>
+                                                <form onSubmit={handleAddSession} class="space-y-3">
+                                                    <div>
+                                                        <label class="text-xs font-semibold text-gray-600 block mb-1">{t.selectStudent}</label>
+                                                        <select required value={selectedStudentCode} onChange={(e)=>setSelectedStudentCode(e.target.value)} class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                                                            <option value="">-- {t.selectStudent} --</option>
+                                                            {students.map(s => (
+                                                                <option key={s.code} value={s.code}>{s.name} ({s.code})</option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="text-xs font-semibold text-gray-600 block mb-1">{t.homework}</label>
+                                                        <textarea required rows="2" value={homeworkText} onChange={(e)=>setHomeworkText(e.target.value)} class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                                                    </div>
+                                                    <div>
+                                                        <label class="text-xs font-semibold text-gray-600 block mb-1">{t.rating}</label>
+                                                        <select value={sessionRating} onChange={(e)=>setSessionRating(e.target.value)} class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                                                            <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                                                            <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                                                            <option value="3">⭐⭐⭐ (3/5)</option>
+                                                            <option value="2">⭐⭐ (2/5)</option>
+                                                            <option value="1">⭐ (1/5)</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="text-xs font-semibold text-gray-600 block mb-1">{t.notes}</label>
+                                                        <input type="text" value={teacherNotes} onChange={(e)=>setTeacherNotes(e.target.value)} class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" placeholder="ممتاز جداً، يرجى مراجعة التشكيل" />
+                                                    </div>
+                                                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl transition text-sm shadow-sm cursor-pointer mt-2">
+                                                        {t.saveSession}
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        {/* Right Panel: Data Lists */}
+                                        <div class="space-y-6 lg:col-span-2">
+                                            {/* Table: Student Directory */}
+                                            <div class="bg-white p-6 rounded-2xl shadow-md border border-indigo-50">
+                                                <h3 class="text-md font-bold text-indigo-900 mb-4 flex items-center gap-2 border-b pb-2 border-gray-100">
+                                                    <i data-lucide="users" class="w-5 h-5"></i>
+                                                    {t.studentList}
+                                                </h3>
+                                                {students.length === 0 ? (
+                                                    <p class="text-sm text-gray-400 text-center py-6">{t.noStudents}</p>
+                                                ) : (
+                                                    <div class="overflow-x-auto">
+                                                        <table class="w-full text-sm text-right">
+                                                            <thead>
+                                                                <tr class="bg-indigo-50/50 text-indigo-900 border-b border-indigo-100">
+                                                                    <th class="p-3 font-semibold">{t.thName}</th>
+                                                                    <th class="p-3 font-semibold text-center">{t.thCode}</th>
+                                                                    <th class="p-3 font-semibold">{t.thLevel}</th>
+                                                                    <th class="p-3 font-semibold text-center">{t.thStars}</th>
+                                                                    <th class="p-3 font-semibold text-center">{t.thActions}</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody class="divide-y divide-gray-100">
+                                                                {students.map(student => (
+                                                                    <tr key={student.code} class="hover:bg-slate-50/80 transition">
+                                                                        <td class="p-3 font-medium text-gray-900">{student.name}</td>
+                                                                        <td class="p-3 text-center"><span class="bg-indigo-100 text-indigo-800 font-mono text-xs px-2.5 py-1 rounded-md font-bold">{student.code}</span></td>
+                                                                        <td class="p-3 text-gray-600">{student.level}</td>
+                                                                        <td class="p-3 text-center font-bold text-amber-500">🌟 {student.stars}</td>
+                                                                        <td class="p-3 text-center">
+                                                                            <button onClick={() => sendWhatsAppCode(student)} class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-2.5 py-1 rounded-lg text-xs transition border border-emerald-200 cursor-pointer">
+                                                                                {t.sendWhatsapp}
+                                                                            </button>
+                                                                        </td>
+                                                                    </tr>
+                                                                ))}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Shared Learning Resources Section */}
+                                            <div class="bg-white p-6 rounded-2xl shadow-md border border-indigo-50">
+                                                <h3 class="text-md font-bold text-indigo-900 mb-4 flex items-center gap-2 border-b pb-2 border-gray-100">
+                                                    <i data-lucide="folder-heart" class="w-5 h-5"></i>
+                                                    {t.addResource}
+                                                </h3>
+                                                <form onSubmit={handleAddResource} class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+                                                    <input type="text" required value={resourceTitle} onChange={(e)=>setResourceTitle(e.target.value)} placeholder={t.resourceTitle} class="md:col-span-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none" />
+                                                    <input type="url" required value={resourceUrl} onChange={(e)=>setResourceUrl(e.target.value)} placeholder={t.resourceUrl} class="md:col-span-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none" />
+                                                    <button type="submit" class="md:col-span-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm py-2 transition shadow-sm cursor-pointer">
+                                                        + {lang === 'ar' ? "إضافة للمكتبة" : "Add to Library"}
+                                                    </button>
+                                                </form>
+
+                                                <h4 class="text-xs font-bold uppercase text-gray-400 tracking-wider mb-2">{t.resourcesList}</h4>
+                                                {resources.length === 0 ? (
+                                                    <p class="text-xs text-gray-400 py-2">{t.noResources}</p>
+                                                ) : (
+                                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                        {resources.map(res => (
+                                                            <a key={res.id} href={res.url} target="_blank" rel="noreferrer" class="p-3 bg-slate-50 hover:bg-indigo-50/50 rounded-xl border border-slate-100 flex items-center justify-between transition group">
+                                                                <div class="flex items-center gap-2 overflow-hidden">
+                                                                    <i data-lucide="link" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                                                                    <span class="text-sm font-medium text-gray-700 truncate group-hover:text-indigo-900">{res.title}</span>
+                                                                </div>
+                                                                <i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-400"></i>
+                                                            </a>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* 4. STUDENT PORTAL HUB */}
+                            {isLoggedIn && userRole === 'student' && currentStudent && (
+                                <div class="space-y-8">
+                                    {/* Welcome Board */}
+                                    <div class="bg-gradient-to-r from-emerald-400 to-teal-500 text-white p-6 rounded-3xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                        <div class="flex items-center gap-4">
+                                            <div class="bg-white/20 p-4 rounded-2xl text-3xl">🎉</div>
+                                            <div>
+                                                <span class="text-emerald-100 text-xs font-bold tracking-wider uppercase">{t.studentPortal}</span>
+                                                <h2 class="text-2xl font-bold mt-0.5">{t.welcomeStudent}، {currentStudent.name}!</h2>
+                                                <p class="text-emerald-50 text-xs mt-1">{t.studentLevel}: <span class="bg-white/20 px-2 py-0.5 rounded font-semibold">{currentStudent.level}</span></p>
+                                            </div>
+                                        </div>
+                                        {/* Star Counter Showcase */}
+                                        <div class="bg-white/10 backdrop-blur-md px-6 py-4 rounded-2xl flex items-center gap-3 border border-white/10 star-animate self-start md:self-auto">
+                                            <div class="text-3xl">🌟</div>
+                                            <div>
+                                                <p class="text-xs text-emerald-100 font-medium">{t.yourStars}</p>
+                                                <p class="text-2xl font-black text-amber-300 tracking-wider">
+                                                    {students.find(s => s.code === currentStudent.code)?.stars || 0}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                        {/* Main Focus: Homework Card */}
+                                        <div class="lg:col-span-2 space-y-6">
+                                            <div class="bg-white p-6 rounded-2xl shadow-md border-2 border-amber-200 relative overflow-hidden">
+                                                <div class="absolute top-0 right-0 w-16 h-16 bg-amber-100 rounded-bl-full flex items-start justify-end p-2 text-amber-500 font-bold text-xl">✍️</div>
+                                                <h3 class="text-lg font-bold text-gray-800 mb-4">{t.currentHomework}</h3>
+                                                {sessions.filter(s => s.studentCode === currentStudent.code).length === 0 ? (
+                                                    <p class="text-gray-500 font-medium">{t.noHomework}</p>
+                                                ) : (
+                                                    <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-100">
+                                                        <p class="text-md text-gray-900 font-semibold whitespace-pre-line leading-relaxed">
+                                                            {sessions.filter(s => s.studentCode === currentStudent.code)[0].homework}
+                                                        </p>
+                                                        <div class="mt-4 pt-3 border-t border-amber-200/50 flex justify-between items-center text-xs text-gray-400 font-medium">
+                                                            <span>📅 {sessions.filter(s => s.studentCode === currentStudent.code)[0].date}</span>
+                                                            <span class="bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md font-bold">آخر واجب مضاف</span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Table / Timeline: Historic Progress Evaluations */}
+                                            <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+                                                <h3 class="text-md font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                                    <i data-lucide="history" class="w-5 h-5 text-indigo-500"></i>
+                                                    {t.sessionHistory}
+                                                </h3>
+                                                {sessions.filter(s => s.studentCode === currentStudent.code).length === 0 ? (
+                                                    <p class="text-sm text-gray-400 text-center py-6">{t.noSessions}</p>
+                                                ) : (
+                                                    <div class="space-y-4">
+                                                        {sessions.filter(s => s.studentCode === currentStudent.code).map(session => (
+                                                            <div key={session.id} class="p-4 bg-slate-50 rounded-xl border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                                                                <div class="space-y-1">
+                                                                    <span class="text-xs text-gray-400 font-mono font-bold block">{session.date}</span>
+                                                                    <p class="text-sm text-gray-700 font-medium"><strong class="text-indigo-900">{lang === 'ar' ? 'الواجب: ' : 'HW: '}</strong>{session.homework}</p>
+                                                                    {session.notes && (
+                                                                        <p class="text-xs text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded inline-block mt-1">📝 {session.notes}</p>
+                                                                    )}
+                                                                </div>
+                                                                <div class="shrink-0 bg-white px-3 py-1.5 rounded-lg shadow-sm border border-slate-200/60 font-bold text-amber-500 text-sm">
+                                                                    {"⭐".repeat(session.rating)}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Sidebar: Downloadable Educational Resources */}
+                                        <div class="lg:col-span-1">
+                                            <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 sticky top-24">
+                                                <h3 class="text-md font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                                    <i data-lucide="library" class="w-5 h-5 text-emerald-500"></i>
+                                                    {lang === 'ar' ? 'مكتبتك التعليمية 📚' : 'Your Learning Library 📚'}
+                                                </h3>
+                                                {resources.length === 0 ? (
+                                                    <p class="text-xs text-gray-400 py-2">{t.noResources}</p>
+                                                ) : (
+                                                    <div class="space-y-2">
+                                                        {resources.map(res => (
+                                                            <a key={res.id} href={res.url} target="_blank" rel="noreferrer" class="p-3 bg-emerald-50/40 hover:bg-emerald-50 rounded-xl border border-emerald-100/60 flex items-center justify-between transition group">
+                                                                <span class="text-xs font-semibold text-gray-700 group-hover:text-emerald-900 truncate">{res.title}</span>
+                                                                <i data-lucide="download-cloud" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                                                            </a>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </main>
+                    )}
+
+                    {/* --- FOOTER --- */}
+                    <footer class="bg-white border-t border-indigo-50 mt-auto py-4 text-center text-xs text-gray-400 font-medium">
+                        &copy; 2026 {t.title}. All rights reserved. منصة سحابية كاملة جاهزة للبيع الفوري 🚀
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+        setInterval(() => { lucide.createIcons(); }, 1000);
+    </script>
+</body>
+</html>
